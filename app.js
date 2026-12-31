@@ -61,26 +61,26 @@ function render(){
  <section id="portfolio" class="wrap"><div class="row">${title('selected','work')}<div class="filters"></div></div><div class="grid" id="gallery"></div><div id="more"></div></section>
  <section id="services" class="wrap">${title('services','service')}<div class="grid services">${S.map((s,i)=>`<article class="glass">${icon(['pen','layers','grid','star'][i%4])}<h3>${txt(s.title)}</h3><p>${txt(s.detail)}</p>${s.sample && s.price?`<small>${t('sample')}</small><br>`:''}<a href="#contact" data-service="${i}">${s.price?`${t('from')} ${num(s.price)} ${t('toman')}`:t('inquire')}${icon('arrow')}</a></article>`).join('')}</div></section>
  <section id="about" class="wrap"><div class="story glass"><div>${title('about')}<p>${txt(B.bio)}</p>${raw(B.stats)?`<strong>${txt(B.stats)}</strong>`:''}${btn('bio','go','bio',true,'link')}</div><div class="stamp">${image(B.logo,B.name,'loading="lazy"')}</div></div></section>
- <section id="blog" class="wrap">${title('blog')}${raw(B.announcement)?`<p class="announcement glass">${icon('bell')}${txt(B.announcement)}</p>`:''}<div class="grid posts">${A.map((a,i)=>`<button class="glass" data-do="article:${i}"><span>0${i+1} &nbsp; / &nbsp; ${num(Math.ceil(raw(a.body).split(/\s+/).length/180))} ${t('minute')}</span><h3>${txt(a.title)}</h3>${icon('arrow')}</button>`).join('')}</div></section>
+ <section id="blog" class="wrap">${title('blog')}${raw(B.announcement)?`<p class="announcement glass">${icon('bell')}${txt(B.announcement)}</p>`:''}<div class="grid posts">${A.map((a,i)=>`<button class="glass" data-do="article:${i}">${cover(i)}<span>0${i+1} &nbsp; / &nbsp; ${num(Math.ceil(raw(a.body).split(/\s+/).length/180))} ${t('minute')}</span><h3>${txt(a.title)}</h3>${icon('arrow')}</button>`).join('')}</div></section>
  <div class="wrap split"><section id="tools">${title('tools','tool')}${T.map(x=>`<a class="resource glass" href="${asset(x.file)}" download="${esc(x.file)}">${txt(x.title)}${icon('download')}</a>`).join('')}</section>
  <section id="faq">${title('faq')}${F.map(f=>`<details><summary>${txt(f.question)}${icon('plus')}</summary><p>${txt(f.answer)}</p></details>`).join('')}</section></div>
  <section id="contact" class="wrap"><div class="glass split contact"><div>${title('order','contact')}<h3>${t('quote')}</h3><div class="socials">${contacts()}</div></div>
  <form id="brief"><label>${t('name')}<input name="name" required maxlength="90" autocomplete="name" dir="auto" pattern=".*\\S.*"></label><label>${t('reply')}<input name="reply" required maxlength="120" dir="auto" pattern=".*\\S.*"></label>
  <label>${t('type')}<select name="type">${S.map(s=>`<option>${txt(s.title)}</option>`).join('')}<option>${t('other')}</option></select></label>
  <label>${t('message')}<textarea name="message" dir="auto" rows="4" required maxlength="1000"></textarea><small dir="ltr">${num(0)} / ${num(1000)}</small></label>
- ${formMode==='draft'?`<p>${t(/^https:\/\/eitaa\.com\//i.test(C.Eitaa)?'eitaaHint':'preview')}</p>`:''}<button class="btn gold">${t(formMode)}${icon(formMode==='draft'?'copy':'arrow')}</button>${formMode==='draft'&&/^https:\/\/eitaa\.com\//i.test(C.Eitaa)?`<a class="btn outline" target="_blank" rel="noopener noreferrer" href="${esc(C.Eitaa)}">${t('openEitaa')}${icon('arrow')}</a>`:''}<output></output></form></div></section></main>
+ <p>${local('با زدن دکمه متن سفارش کپی می‌شود. در گفت‌وگوی ایتا «چسباندن» و سپس «ارسال» را بزن.','Paste and send the copied brief in Eitaa.')}</p><button class="btn gold">${local('کپی سفارش و رفتن به ایتا','Copy & open Eitaa')}${icon('arrow')}</button><output></output></form></div></section></main>
  <footer class="wrap"><div class="row"><a class="brand" href="#home">${image(B.logo,B.name)}</a><nav>${navlinks(['portfolio','about','faq','tools','contact'])}</nav><div class="buttons">${btn('install','download','install',true,'btn glass')}${btn('notify','bell')}${btn('keys',null,'keys',true,'link')}</div></div><p>© ${new Date().getFullYear()} ${esc(B.wordmark)} · ${t('rights')}</p></footer>
  <nav class="floating glass">${['home','portfolio','contact','menu'].map((k,i)=>`<button data-do="${k==='menu'?k:'jump:'+k}" title="${t(k)}" aria-label="${t(k)}">${icon(['home','grid','pen','menu'][i])}<span>${t(k)}</span></button>`).join('')}</nav>`;
  $('.waves').style.backgroundImage=`url("${window.PREVIEW?.[B.backdrop]||B.backdrop}")`;
  $('#brief').onsubmit=submitBrief; $('textarea').oninput=e=>e.target.nextElementSibling.textContent=`${num(e.target.value.length)} / ${num(1000)}`;
  $('.visual').onpointermove=e=>{if(e.pointerType!=='mouse')return;const a=e.currentTarget.getBoundingClientRect();$('.orb').style.translate=`${(e.clientX-a.x-a.width/2)*.035}px ${(e.clientY-a.y-a.height/2)*.035}px`};
  $('.visual').onpointerleave=()=>$('.orb').style.translate='';
- renderGallery();onScroll();
+ extras();renderGallery();onScroll();
 }
 function renderGallery(){
  $('.filters').innerHTML=['all',...categories(),'liked'].map((c,i)=>`<button data-do="filter:${i}" aria-pressed="${c===filter}" aria-label="${c==='all'||c==='liked'?t(c):esc(c)}">${c==='liked'?icon('heart'):c==='all'?t(c):esc(c)}</button>`).join('');
  const works=W.map((w,i)=>i).filter(i=>filter==='all'||filter==='liked'&&favorites.has(i)||filter===raw(W[i].category));
- $('#gallery').innerHTML=works.slice(0,limit).map(i=>{const w=W[i];return `<article class="work"><button class="tile" data-do="work:${i}">${image(w.image,w.title,i>=3?'loading="lazy"':'')}<span class="legend"><strong>${txt(w.title)}</strong><small>${txt(w.category)} ${(w.demo??B.demo)?'· '+t('demo'):''}</small></span></button>${likeButton(i)}${seen.has(i)?`<span class="viewed" title="${t('seen')}">${icon('eye')}</span>`:''}</article>`}).join('')||`<p>${t('empty')}</p>`;
+ $('#gallery').innerHTML=works.slice(0,limit).map(i=>{const w=W[i];return `<article class="work"><button class="tile" data-do="work:${i}">${image(w.image,w.title,i>=3?'loading="lazy"':'')}${videoOf(w)?'<b class="playA">▶</b>':''}<span class="legend"><strong>${txt(w.title)}</strong><small>${txt(w.category)} ${(w.demo??B.demo)?'· '+t('demo'):''}</small></span></button>${likeButton(i)}${seen.has(i)?`<span class="viewed" title="${t('seen')}">${icon('eye')}</span>`:''}</article>`}).join('')||`<p>${t('empty')}</p>`;
  $('#more').innerHTML=works.length>limit?btn('more','down','more',true,'btn glass'):'';
 }
 function likeButton(i){return `<button data-do="like:${i}" class="round glass like" aria-label="${t('like')}" aria-pressed="${favorites.has(i)}">${icon('heart')}</button>`}
@@ -95,15 +95,15 @@ function closeModal(){if(modal.open)modal.close();if(/^#(work|article)-/.test(lo
 function view(i){
  if(!W[i])return;current=i;seen.add(i);store('seen',[...seen]);zoom=false;
  const w=W[i];history.replaceState(null,'','#work-'+(i+1));
- openModal(`<div class="art" dir="ltr">${btn('prev','prev')}<div class="pan">${image(w.image,w.title,'data-do="zoom"')}</div>${btn('next','next')}</div>
- <div class="caption"><div><h3>${txt(w.title)} <small>${num(i+1)} / ${num(W.length)}</small></h3><p>${(w.demo??B.demo)?t('demo')+' · ':''}${txt(w.note)}</p></div><div class="buttons">${likeButton(i)}${btn('zoom','zoom')}${btn('download','download')}${btn('share','share')}${btn('copy','copy')}</div></div>`,'viewer');
+ openModal(`<div class="art" dir="ltr">${btn('prev','prev')}<div class="pan">${videoOf(w)?`<video controls playsinline preload="metadata" poster="${asset(w.image)}" src="${asset(w.video)}"></video>`:image(w.image,w.title,'data-do="zoom"')}</div>${btn('next','next')}</div>
+ <div class="caption"><div><h3>${txt(w.title)} <small>${num(i+1)} / ${num(W.length)}</small></h3><p>${(w.demo??B.demo)?t('demo')+' · ':''}${txt(w.note)}</p></div><div class="buttons">${likeButton(i)}${videoOf(w)?'':btn('zoom','zoom')+btn('download','download')}${btn('share','share')}${btn('copy','copy')}</div></div>`,'viewer');
  let x,y;const pan=$('.pan');pan.ontouchstart=e=>{x=e.touches[0].clientX;y=e.touches[0].clientY};pan.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(!zoom&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6&&visualViewport.scale===1)step(dx<0?1:-1)};
 }
 function step(n){view((current+n+W.length)%W.length)}
-function article(i){if(!A[i])return;history.replaceState(null,'','#article-'+(i+1));openModal(`<h2>${txt(A[i].title)}</h2><p>${txt(A[i].body)}</p>`)}
-function route(){const [,kind,id]=location.hash.match(/^#(work|article)-(\d+)$/)||[];if(kind){(kind==='work'?view:article)(+id-1);return}if(modal.open)closeModal();document.getElementById(location.hash.slice(1))?.scrollIntoView()}
+function article(i){if(!A[i])return;history.replaceState(null,'','#article-'+(i+1));openModal(`${cover(i)}<h2>${txt(A[i].title)}</h2><p>${txt(A[i].body)}</p>`)}
+function route(){pages();const [,kind,id]=location.hash.match(/^#(work|article)-(\d+)$/)||[];if(kind){(kind==='work'?view:article)(+id-1);return}if(modal.open)closeModal();document.getElementById(location.hash.slice(1))?.scrollIntoView();if(document.body.dataset.page||!location.hash)scrollTo(0,0)}
 function search(){
- const items=[...[...nav,'contact','faq','tools','install','keys'].map(k=>[raw(U[k]),['install','keys'].includes(k)?k:'jump:'+k]),...W.map((w,i)=>[raw(w.title)+' · '+raw(w.category),'work:'+i]),...A.map((a,i)=>[raw(a.title),'article:'+i]),...S.map((s,i)=>[raw(s.title),'request:'+i])];
+ const items=[...[...nav,'contact','faq','tools','assistant','install','keys'].map(k=>[raw(U[k]),['install','keys'].includes(k)?k:'jump:'+k]),...W.map((w,i)=>[raw(w.title)+' · '+raw(w.category),'work:'+i]),...A.map((a,i)=>[raw(a.title),'article:'+i]),...S.map((s,i)=>[raw(s.title),'request:'+i])];
  openModal(`<input id="query" type="search" placeholder="${t('search')}…" aria-label="${t('search')}"><div id="results"></div>`,'searchbox');
  const input=$('#query');let n=0;
  const normalize=s=>s.toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s‌ـ]/g,'');
@@ -112,29 +112,54 @@ function search(){
 }
 async function copy(s){try{await navigator.clipboard.writeText(s);toast(raw(U.done))}catch{window.prompt(raw(U.copy),s)}}
 async function download(){
- const w=W[current], im=$('.pan img');if(!im.naturalWidth)return toast(raw(U.fail));const a=document.createElement('a');a.href=im.src;a.download=`${B.wordmark}-${current+1}.webp`;
+ const w=W[current], im=$('.pan img');if(!im?.naturalWidth)return toast(raw(U.fail));const a=document.createElement('a');a.href=im.src;a.download=`${B.wordmark}-${current+1}.webp`;
  if(B.watermark)try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);const size=c.width/34;ctx.font=`bold ${size}px sans-serif`;ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillText(B.wordmark,size,c.height-size);a.href=c.toDataURL('image/webp',.95)}catch{}a.click();
 }
+const local=(fa,eng)=>en?eng:fa;
+const admin='https://eitaa.com/ADMIN_ALOGRAPH';
+const videoOf=w=>/^(https:\/\/|[\w./-]+\.(mp4|webm)$)/i.test(w.video||'')?w.video:'';
+function cover(i){return image(A[i].cover||W[i%W.length].image,A[i].title,'class="cover" loading="lazy"')}
+function extras(){
+ const tools=$('#tools');tools.innerHTML=title('tools','tool')+`<div class="grid">${T.map((x,i)=>`<a class="glass toolcard" href="#tool-${i+1}">${image(x.cover,x.title,'class="cover"')}<h3>${txt(x.title)} ${icon('arrow')}</h3></a>`).join('')}</div>`;
+ tools.classList.add('wrap');$('main').append(tools);
+ $('#faq').parentElement.classList.remove('split');
+ $('.scene').insertAdjacentHTML('afterend',`<nav class="wrap hubs">${['portfolio','tools','assistant','blog'].map((k,i)=>`<a class="glass" href="#${k}">${icon(['grid','download','star','pen'][i])}${t(k)} ${icon('arrow')}</a>`).join('')}</nav>`);
+ $('main').insertAdjacentHTML('beforeend',`<section id="tool" class="wrap"></section><section id="assistant" class="wrap">${title('assistant')}<div class="glass guide"><div id="answers" aria-live="polite"></div><div id="choices"></div></div></section><a class="btn gold orderFloat" href="#contact">${icon('pen')}${t('order')}</a>`);
+ guide('start');pages();
+}
+function guide(key){
+ const options={start:[local('سلام! من اَلو هستم ✨ امروز برای چی به اَلوگراف اومدی؟','Hi, I’m Alo! What brings you here?'),[['design','طراحی می‌خوام','I need a design'],['#portfolio','دیدن نمونه‌ها','Explore work'],['#tools','دانلود ابزار','Downloads'],['talk','ارتباط با طراح','Contact designer']]],design:[local('کدوم خدمت به کارت نزدیک‌تره؟','Which service fits your project?'),S.map((s,i)=>['s'+i,...s.title])],talk:[local('برای هماهنگی با 09101127817 تماس بگیر یا در ایتا پیام بده.','Call 09101127817 or contact us on Eitaa.'),[[admin,'گفت‌وگو در ایتا','Chat on Eitaa']]]};
+ const s=S[+key.slice(1)];if(s){$('#brief select').selectedIndex=+key.slice(1);options[key]=[raw(s.detail)+' '+local('برای برآورد دقیق، کاربرد طرح و زمان تحویل رو در فرم بنویس. آماده‌ای؟','Include your intended use and deadline. Ready?'),[['#contact','تکمیل سفارش','Order'],['#services','تعرفه‌ها','Pricing'],['talk','مشورت با طراح','Talk to designer']]]}
+ const [msg,choices]=options[key];$('#answers').textContent=msg;if(key!=='start')choices.push(['start','از اول','Restart']);$('#choices').innerHTML=choices.map(([id,fa,eng])=>`<a class="btn glass" ${id.startsWith('#')||id===admin?`href="${id}"`:`data-guide="${id}" href="#assistant"`}>${esc(local(fa,eng))}</a>`).join('');
+}
+function pages(){const id=location.hash.slice(1),n=Number(id.split('-')[1])-1;let page=id.startsWith('work-')?'portfolio':id.startsWith('tool-')&&T[n]?'tool':id;
+ if(!['portfolio','contact','assistant','tools','tool'].includes(page))page='';
+ document.body.dataset.page=page;
+ if(page==='tool'){const x=T[n];$('#tool').innerHTML=`<article class="toolcard glass">${image(x.cover,x.title,'class="cover"')}<h2>${txt(x.title)}</h2><p>${txt(x.description)}</p><div class="buttons"><a class="btn gold" href="${asset(x.file)}" download="${esc(x.file)}">${icon('download')}${t('download')} · ${esc(x.file.split('.').pop().toUpperCase())}</a><a href="#tools">${t('tools')}</a></div></article>`}
+ document.title=(page==='tool'?raw(T[n].title):page?raw(U[page]):raw(B.tag))+' | '+raw(B.name);
+}
 async function submitBrief(e){
- e.preventDefault();const f=e.target,data=new FormData(f),msg=[...data].map(([k,v])=>raw(U[k])+': '+v.trim()).join('\n');
- if(!data.get('message').trim())return f.message.focus();
- if(formMode==='draft')return copy(msg);
- if(formMode==='email')return location.href=`mailto:${C.email}?subject=${encodeURIComponent(raw(U.order))}&body=${encodeURIComponent(msg)}`;
- if(formMode==='wa')return window.open(`https://wa.me/${C.whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`,'_blank','noopener');
- f.querySelector('button').disabled=true;try{const r=await fetch('https://formspree.io/f/'+C.formspreeId,{method:'POST',body:data,headers:{Accept:'application/json'}});if(!r.ok)throw Error();f.reset();f.message.oninput({target:f.message});$('output').textContent=raw(U.success)}catch{$('output').textContent=raw(U.fail)}finally{f.querySelector('button').disabled=false}
+ e.preventDefault();const f=e.target,d=new FormData(f),v=k=>d.get(k).trim();if(!v('message'))return f.message.focus();
+ const msg=local(`سلام به اَلوگراف عزیز 👋\nمی‌خوام برای «${v('type')}» باهاتون همکاری کنم.\n\n✦  مشخصات سفارش  ✦\n👤 نام: ${v('name')}\n📲 راه ارتباطی: ${v('reply')}\n\n🎨 ایده و جزئیات پروژه\n${v('message')}\n\nلطفاً هزینه و نزدیک‌ترین زمان تحویل رو بهم بگید. ممنونم 💛\n━━  ALOGRAPH  ━━`,`Hello Alograph! 👋\nI’d like to commission ${v('type')}.\n\n👤 ${v('name')}\n📲 ${v('reply')}\n\n🎨 Project details\n${v('message')}\n\nCould you share your quote and earliest delivery date? Thank you! 💛`);
+ const out=f.querySelector('output');out.innerHTML=`<pre dir="auto"></pre><button type="button" class="btn glass">${t('copy')}</button> <a class="btn outline" target="_blank" rel="noopener noreferrer" href="${admin}">@ADMIN_ALOGRAPH</a><p role="status"></p>`;out.firstChild.textContent=msg;out.querySelector('button').onclick=()=>copy(msg);
+ let pending;try{pending=navigator.clipboard.writeText(msg)}catch{};
+ let ok=false;if(!pending){const a=document.createElement('textarea');a.value=msg;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}
+ window.open(admin,'_blank','noopener,noreferrer');
+ if(pending)try{await pending;ok=true}catch{}
+ out.querySelector('p').textContent=ok?local('کپی شد. در ایتا «چسباندن» و سپس «ارسال» را بزن.','Copied. Paste and send in Eitaa.'):local('کپی خودکار انجام نشد؛ متن بالا را دستی کپی کن.','Auto-copy failed. Copy the text above.');
 }
 function onScroll(){
  if(!$('.progress'))return;$('.progress').style.width=100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+'%';
- section=['home','portfolio','services','about','blog','tools','faq','contact'].filter(k=>$('#'+k).getBoundingClientRect().top<innerHeight*.36).at(-1)||'home';
+ section=['home','portfolio','services','about','blog','tools','faq','contact'].filter(k=>$('#'+k).offsetHeight&&$('#'+k).getBoundingClientRect().top<innerHeight*.36).at(-1)||'home';
  $$('[data-link]').forEach(a=>a.classList.toggle('active',a.dataset.link===section));$('.floating').classList.toggle('visible',scrollY>innerHeight*.7);
 }
-function jump(k){closeModal();location.hash=k;document.getElementById(k)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function jump(k){closeModal();location.hash=k;pages();if(document.body.dataset.page)return scrollTo(0,0);document.getElementById(k)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 async function act(action){
  const [k,id]=action.split(':'),i=+id;
  switch(k){
  case 'jump':return jump(id);
  case 'request':$('#brief select').selectedIndex=i;return jump('contact');
- case 'menu':return openModal(`<nav>${navlinks([...nav,'contact','tools','faq'])}${btn('search','search','search',true,'link')}${btn('install','download','install',true,'link')}${btn('language','globe','lang',true,'link')}</nav>`,'drawer');
+ case 'menu':return openModal(`<nav>${navlinks([...nav,'contact','tools','assistant','faq'])}${btn('search','search','search',true,'link')}${btn('install','download','install',true,'link')}${btn('language','globe','lang',true,'link')}</nav>`,'drawer');
  case 'language':{closeModal();const f=new FormData($('#brief')),idx=$('#brief select').selectedIndex;en=!en;store('en',en);filter='all';render();for(const [k,v] of f)$('#brief').elements[k].value=v;$('#brief select').selectedIndex=idx;$('textarea').dispatchEvent(new Event('input'));break}
  case 'filter':filter=['all',...categories(),'liked'][i];limit=6;return renderGallery();
  case 'more':limit+=6;return renderGallery();
@@ -149,13 +174,13 @@ async function act(action){
  case 'copy':return copy(location.href);
  case 'close':return closeModal();case 'search':return search();
  case 'keys':return openModal(`<h2>${t('keys')}</h2>`+[['Ctrl K','search'],['← →','portfolio'],['L','like'],['S','share'],['D','download'],['?','keys'],['Esc','close']].map(([key,l])=>`<p class="row">${t(l)}<kbd>${key}</kbd></p>`).join(''));
- case 'install':if(promptEvent){await promptEvent.prompt();promptEvent=null;return}return openModal(`<h2>${t('install')}</h2><p>${t(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'installed':'installHelp')}</p>`);
+ case 'install':if(promptEvent){await promptEvent.prompt();promptEvent=null;return}return toast(matchMedia('(display-mode: standalone)').matches||navigator.standalone?raw(U.installed):local('نصب مستقیم در این مرورگر در دسترس نیست','Install unavailable in this browser'));
  case 'notify':try{if(!('Notification' in window)||await Notification.requestPermission()!=='granted')throw Error();const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.showNotification(raw(B.name),{body:raw(U.notice),icon:'images/icon-192.png'});else new Notification(raw(B.name),{body:raw(U.notice)});toast(raw(U.notice))}catch{toast(raw(U.fail))}break;
  }
 }
 document.addEventListener('click',e=>{
  const link=e.target.closest('a[href^="#"]'),button=e.target.closest('[data-do]');
- if(link){e.preventDefault();if(link.dataset.service)$('#brief select').selectedIndex=+link.dataset.service;return jump(link.hash.slice(1))}
+ if(link?.dataset.guide){e.preventDefault();return guide(link.dataset.guide)}if(link){e.preventDefault();if(link.dataset.service)$('#brief select').selectedIndex=+link.dataset.service;return jump(link.hash.slice(1))}
  if(button)return act(button.dataset.do);
  if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}
 });
@@ -164,7 +189,7 @@ document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();closeModal();search();return}
  if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select'))return;
  if(e.key==='?'&&!modal.open)act('keys');if(current<0)return;
- const key=({arrowright:'next',arrowleft:'prev',l:'like:'+current,s:'share',d:'download'})[e.key.toLowerCase()];if(key){e.preventDefault();act(key)}
+ if(e.target.matches('video'))return;const key=({arrowright:'next',arrowleft:'prev',l:'like:'+current,s:'share',d:'download'})[e.key.toLowerCase()];if(key){e.preventDefault();act(key)}
 });
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG'){const im=e.target, retry=document.createElement('button');retry.type='button';retry.textContent=raw(U.retry);retry.onclick=ev=>{ev.stopPropagation();retry.replaceWith(im);im.src=im.src};im.replaceWith(retry)}},true);
 window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('hashchange',route);
@@ -177,11 +202,11 @@ if(!window.PREVIEW&&'serviceWorker' in navigator&&location.protocol.startsWith('
 const host=document.createElement('aside'), root=host.attachShadow({mode:'open'});
 document.body.append(host);
 root.innerHTML=`<style>
-:host{position:fixed;left:14px;bottom:23px;z-index:7;font:13px/1.85 Vazir,Arial;color:#fff;--walk:92px}
+:host{position:fixed;left:14px;bottom:109px;z-index:7;font:13px/1.85 Vazir,Arial;color:#fff;--walk:calc(100vw - 110px)}
 button,input,a{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-decoration:none}button:hover,a:hover{color:#ffda89}
-#walker{width:55px;position:relative;animation:trip 18s infinite linear}
+#walker{width:55px;position:relative;animation:trip 34s infinite linear}
 #walker:hover,#walker:focus-within,:host(.open) #walker{animation-play-state:paused}
-#pet{display:block;width:100%;aspect-ratio:264/393;position:relative;animation:turn 18s infinite linear}
+#pet{display:block;width:100%;aspect-ratio:264/393;position:relative;animation:turn 34s infinite linear}
 #walker:hover #pet,#walker:focus-within #pet,:host(.open) #pet{animation-play-state:paused}
 i{position:absolute;inset:0;background:var(--pic) center/contain no-repeat;animation:step .38s infinite alternate ease-in-out;clip-path:polygon(0 0,100% 0,100% 83%,0 83%)}
 i:nth-child(2){clip-path:polygon(0 80%,50% 80%,50% 100%,0 100%);animation-name:foot}
@@ -196,7 +221,7 @@ i:first-child:after{content:'';position:absolute;background:#211c17;left:47%;top
 #hide{position:absolute;right:-13px;top:-8px;background:#201e1a;border-radius:50%;width:22px;height:22px;line-height:20px}
 #hi,section{position:absolute;left:0;bottom:calc(100% + 10px);background:#191714;border:1px solid #876837;border-radius:17px 17px 17px 4px;padding:10px 14px;box-shadow:0 6px 26px #0006}
 #hi{white-space:nowrap;color:#ffe2a8}section{width:min(282px,100vw - 60px);max-height:55dvh;overflow:auto}header,form,nav{display:flex;align-items:center;gap:6px}header{justify-content:space-between;color:#ffda89}header button{font-size:21px;width:30px}nav{flex-wrap:wrap}nav button,a,form button{background:#393024;color:#ffe1a5;border-radius:10px;padding:4px 9px}form{margin-top:12px}input{min-width:0;flex:1;cursor:text;border-bottom:1px solid #897350;font-size:16px}a{display:inline-block;margin-bottom:10px}[hidden]{display:none}
-@media(max-width:760px){:host{bottom:calc(96px + env(safe-area-inset-bottom));--walk:47px}#walker{width:39px}}
+@media(max-width:760px){:host{bottom:calc(155px + env(safe-area-inset-bottom));--walk:calc(100vw - 92px)}#walker{width:39px}}
 @media(prefers-reduced-motion:reduce){*,i:first-child:after{animation:none!important}i:first-child:after{display:none}}
 </style><div id="walker"><button id="pet" aria-expanded="false"><i></i><i></i><i></i></button><button id="hide">×</button></div><button id="hi"></button><section hidden><header><strong></strong><button id="close">×</button></header><p role="status"></p><a hidden></a><nav></nav><form><input maxlength="180" autocomplete="off"><button></button></form></section>`;
 const q=s=>root.querySelector(s),pet=q('#pet'),hi=q('#hi'),panel=q('section'),input=q('input'),link=q('a');
@@ -204,17 +229,17 @@ pet.style.setProperty('--pic','url(data:image/webp;base64,UklGRq5zAABXRUJQVlA4WA
 const t=(fa,en)=>document.documentElement.lang==='en'?en:fa;
 function reply(msg,id,title){q('p').textContent=msg;link.hidden=!id;if(id){link.textContent=title;link.href=id.startsWith('https')?id:'#'+id}}
 function welcome(){reply(t('سلام! به اَلوگراف خوش اومدی 👋 دنبال چه طرحی هستی؟','Welcome to Alograph! What would you like to design?'))}
-function answer(s){s=s.toLowerCase().replaceAll('ي','ی').replaceAll('ك','ک');
+function answer(s){if(/دستیار|Assistant/.test(s)){show(false);return jump('assistant')}s=s.toLowerCase().replaceAll('ي','ی').replaceAll('ك','ک');
 if(/قیمت|هزینه|تعرفه|چند|price|cost|budget/.test(s))reply(t('قیمت‌های سایت نمونه‌ان. برای قیمت دقیق، نوع طرح و زمان تحویل رو در ایتا بفرست.','Prices are examples. Send your project and deadline on Eitaa for a quote.'),'services',t('دیدن تعرفه‌ها','View pricing'));
 else if(/نمونه|گالری|portfolio|work|sample/.test(s))reply(t('توی گالری می‌تونی طرح‌ها رو بر اساس دسته‌بندی ببینی.','Browse the gallery by category.'),'portfolio',t('دیدن نمونه‌کارها','Open gallery'));
-else if(/تماس|ایتا|شماره|ارتباط|تلفن|زمان|تحویل|contact|phone|eitaa|deadline/.test(s))reply(t('برای هماهنگی با 09101127817 تماس بگیر یا در ایتا پیام بده.','Call 09101127817 or message us on Eitaa.'),'https://eitaa.com/ALOGRAPH',t('پیام در ایتا','Open Eitaa'));
+else if(/تماس|ایتا|شماره|ارتباط|تلفن|زمان|تحویل|contact|phone|eitaa|deadline/.test(s))reply(t('برای هماهنگی با 09101127817 تماس بگیر یا در ایتا پیام بده.','Call 09101127817 or message us on Eitaa.'),'https://eitaa.com/ADMIN_ALOGRAPH',t('پیام در ایتا','Open Eitaa'));
 else if(/سفارش|میخوام|می‌خوام|لوگو|پوستر|بنر|طراحی|order|logo|design/.test(s))reply(t('فرم سفارش رو پر کن، متن آماده رو کپی کن و در ایتا بفرست. فرم خودش ارسال نمی‌شه.','Fill in the brief, copy it and send it manually on Eitaa.'),'contact',t('شروع سفارش','Start order'));
-else if(/سلام|درود|hello|hi/.test(s))welcome();else reply(t('می‌تونم درباره قیمت، نمونه‌کار، سفارش یا تماس راهنمایی‌ات کنم. برای سؤال‌های دیگه در ایتا پیام بده.','I can help with pricing, work, orders or contact. For other questions, message us on Eitaa.'),'https://eitaa.com/ALOGRAPH',t('گفتگو در ایتا','Open Eitaa'))}
-function labels(){hi.textContent=t('سلام! به اَلوگراف خوش اومدی 👋','Welcome to Alograph! 👋');pet.ariaLabel=q('strong').textContent=t('دستیار اَلوگراف','Alograph assistant');q('#hide').ariaLabel=t('پنهان کردن','Hide assistant');q('#close').ariaLabel=t('بستن','Close');input.ariaLabel=input.placeholder=t('سؤالت رو بنویس…','Ask a question…');q('form button').textContent=t('بپرس','Ask');q('nav').replaceChildren();for(const word of t(['قیمت','نمونه‌کار','سفارش','تماس'],['Price','Portfolio','Order','Contact'])){const b=document.createElement('button');b.textContent=word;b.onclick=()=>answer(word);q('nav').append(b)}welcome()}
+else if(/سلام|درود|hello|hi/.test(s))welcome();else reply(t('می‌تونم درباره قیمت، نمونه‌کار، سفارش یا تماس راهنمایی‌ات کنم. برای سؤال‌های دیگه در ایتا پیام بده.','I can help with pricing, work, orders or contact. For other questions, message us on Eitaa.'),'https://eitaa.com/ADMIN_ALOGRAPH',t('گفتگو در ایتا','Open Eitaa'))}
+function labels(){hi.textContent=t('سلام! به اَلوگراف خوش اومدی 👋','Welcome to Alograph! 👋');pet.ariaLabel=q('strong').textContent=t('دستیار اَلوگراف','Alograph assistant');q('#hide').ariaLabel=t('پنهان کردن','Hide assistant');q('#close').ariaLabel=t('بستن','Close');input.ariaLabel=input.placeholder=t('سؤالت رو بنویس…','Ask a question…');q('form button').textContent=t('بپرس','Ask');q('nav').replaceChildren();for(const word of t(['قیمت','نمونه‌کار','سفارش','تماس','دستیار'],['Price','Portfolio','Order','Contact','Assistant'])){const b=document.createElement('button');b.textContent=word;b.onclick=()=>answer(word);q('nav').append(b)}welcome()}
 labels();const obs=new MutationObserver(labels);obs.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 function show(on){hi.hidden=true;panel.hidden=!on;host.classList.toggle('open',on);pet.setAttribute('aria-expanded',String(on));if(!on)input.blur()}
 setTimeout(()=>hi.hidden=true,6500);hi.onclick=pet.onclick=()=>show(panel.hidden);q('#close').onclick=()=>show(false);q('#hide').onclick=()=>{obs.disconnect();host.remove()};
 root.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')show(false)};
 q('form').onsubmit=e=>{e.preventDefault();if(input.value.trim())answer(input.value);input.value=''};
-link.onclick=e=>{show(false);if(link.hash){e.preventDefault();document.querySelector(link.hash)?.scrollIntoView()}};
+link.onclick=e=>{show(false);if(link.hash){e.preventDefault();jump(link.hash.slice(1))}};
 })();
