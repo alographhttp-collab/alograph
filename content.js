@@ -382,7 +382,7 @@ window.STUDIO = {
       "Journal"
     ],
     "order": [
-      "سفارش طراحی",
+      "درخواست طراحی",
       "Get a quote"
     ],
     "start": [
@@ -498,7 +498,7 @@ window.STUDIO = {
       "min read"
     ],
     "quote": [
-      "برای پروژه‌ات چه ایده‌ای داری؟",
+      "از ایده‌ات بگو تا هزینه و زمان تحویل را برآورد کنیم.",
       "What do you have in mind?"
     ],
     "name": [
@@ -506,7 +506,7 @@ window.STUDIO = {
       "Name"
     ],
     "reply": [
-      "شماره تماس یا شناسهٔ پیام‌رسان",
+      "شماره تماس یا آیدی ایتا",
       "Phone or messenger ID"
     ],
     "type": [
